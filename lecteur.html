@@ -16,6 +16,7 @@
       <p id="readerMeta">Chargement…</p>
     </div>
     <div class="rd-actions">
+      <button id="libraryBtn" class="rd-btn rd-btn-primary" type="button" aria-haspopup="dialog">Morceaux</button>
       <button id="partsBtn" class="rd-btn" type="button" aria-haspopup="dialog">Pupitres</button>
       <label class="rd-btn rd-btn-ghost" for="scoreFileInput" title="Ouvrir un autre fichier MusicXML">Ouvrir</label>
       <input id="scoreFileInput" type="file" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml" hidden />
@@ -121,11 +122,30 @@
     </div>
   </div>
 
+  <!-- Bibliothèque locale des morceaux -->
+  <div class="rd-sheet rd-library-sheet" id="librarySheet" role="dialog" aria-modal="true" aria-labelledby="libraryTitle" hidden>
+    <div class="sheet-card library-card">
+      <div class="sheet-head">
+        <div>
+          <h2 id="libraryTitle">Bibliothèque</h2>
+          <p class="library-subtitle">Conducteurs disponibles dans cette version</p>
+        </div>
+        <button id="libraryClose" class="rd-btn" type="button">Fermer</button>
+      </div>
+      <div class="library-grid" id="libraryList"></div>
+      <div class="library-audio-note">
+        <strong>Banque audio prévue</strong>
+        <span>Les sons ne sont pas encore intégrés localement. Le catalogue prépare les 12 familles pour la prochaine étape.</span>
+      </div>
+    </div>
+  </div>
+
   <div class="rd-toast" id="readerToast" role="status" aria-live="polite"></div>
 
   <script src="vendor/opensheetmusicdisplay.min.js"></script>
   <script src="vendor/osmd-audio-player.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
+  <script src="js/reader/library.js"></script>
   <script src="js/reader/score-model.js"></script>
   <script src="js/reader/engine.js"></script>
   <script src="js/reader/midi-export.js"></script>

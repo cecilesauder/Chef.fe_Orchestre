@@ -14,6 +14,7 @@ Chef.fe_Orchestre/
 ├── scores/
 │   ├── hanging-tree.musicxml # Conducteur complet converti depuis le PDF (62 mesures, 29 pupitres)
 │   ├── hanging-tree.mxl      # Même partition, format compressé
+│   ├── hanging-tree.mid      # MIDI fourni avec le conducteur
 │   └── demo.musicxml         # Partition de démonstration (16 mesures)
 ├── tools/pdf-to-musicxml/    # Scripts de conversion PDF MuseScore -> MusicXML
 ├── css/
@@ -42,7 +43,8 @@ Chef.fe_Orchestre/
         ├── score-model.js    # Analyse du MusicXML : pupitres, notes sonores, nuances, entrées
         ├── engine.js         # Moteur audio : sons d'instruments, percussions, planificateur
         ├── midi-export.js    # Génération d'un fichier MIDI standard depuis la partition
-        └── reader.js         # Interface : conducteur qui défile, mesures, pupitres à lancer
+        ├── reader.js         # Interface : conducteur qui défile, mesures, pupitres à lancer
+        └── library.js        # Catalogue local des morceaux et familles audio prévues
 ├── vendor/                   # Bibliothèques locales (aucun CDN requis à l'exécution)
 │   ├── opensheetmusicdisplay.min.js
 │   ├── osmd-audio-player.min.js
@@ -64,7 +66,7 @@ Ouvrez simplement `index.html` dans un navigateur moderne. Aucun serveur n'est r
 
 ### Lecteur de conducteur (`lecteur.html`) — tablette en portrait
 
-Le lecteur ouvre par défaut **le vrai conducteur** (`scores/hanging-tree.musicxml`) et joue **un son généré depuis les notes de la partition** (même contenu que le fichier MIDI qu'on peut télécharger).
+Le lecteur ouvre par défaut **le vrai conducteur** (`scores/hanging-tree.mxl`) et joue **un son généré depuis les notes de la partition** (même contenu que le fichier MIDI fourni ou téléchargé).
 
 - **Le conducteur défile** : les 29 portées sont gravées sur une seule ligne continue ; les noms de pupitres restent à gauche et la règle des mesures reste en haut pendant le défilement.
 - **Mesure en cours, précédente et suivante** : la mesure jouée est surlignée en jaune, les deux voisines en bleu, le reste est assombri. Une ligne rouge suit la position exacte dans la mesure.
@@ -76,6 +78,12 @@ Le lecteur ouvre par défaut **le vrai conducteur** (`scores/hanging-tree.musicx
 - **Autres partitions** : bouton **Ouvrir** ou glisser-déposer un `.musicxml` / `.mxl` ; `?demo=1` charge la démonstration, `?score=URL` charge un fichier précis.
 
 Le son vient d'échantillons d'instruments (FluidR3_GM) téléchargés à l'ouverture : **une connexion est nécessaire la première fois**. Les percussions (grosse caisse, caisse claire, cymbale) sont synthétisées. Le fichier chargé reste sur l'appareil.
+
+#### Bibliothèque de morceaux
+
+Le bouton **Morceaux** ouvre un catalogue local prévu pour accueillir les morceaux du projet : 20th Century Fox, Avengers, La Marseillaise, L'Estaca, The Hanging Tree, Bella Ciao, J'ai 2 passions, L'Internationale et El pueblo unido. Pour le moment, seul *The Hanging Tree* dispose d'un conducteur et d'un MIDI dans `scores/`; les huit autres entrées sont préparées mais désactivées en attendant leurs fichiers.
+
+Le catalogue contient également les métadonnées des 12 familles prévues pour une future banque audio locale : cordes, flûtes, clarinettes, hautbois, bassons, saxophones, cuivres, percussions, piano, guitare, basse et voix. Cette étape ne télécharge ni n'intègre de banque audio : elle prépare uniquement l'organisation des morceaux et de leurs familles sonores.
 
 #### D'où vient le conducteur ?
 

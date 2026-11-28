@@ -12,7 +12,7 @@
   "use strict";
 
   const OSMD = window.opensheetmusicdisplay && window.opensheetmusicdisplay.OpenSheetMusicDisplay;
-  const DEFAULT_SCORE = "scores/hanging-tree.musicxml";
+  const DEFAULT_SCORE = "scores/hanging-tree.mxl";
   const DEMO_SCORE = "scores/demo.musicxml";
   const UNIT = 10;               // pixels par unité OSMD à zoom 1
   const GUTTER = 74;             // largeur de la colonne des noms (px)
@@ -26,6 +26,7 @@
   const $ = id => document.getElementById(id);
   const el = {
     title: $("readerTitle"), meta: $("readerMeta"), fileInput: $("scoreFileInput"),
+    libraryBtn: $("libraryBtn"), librarySheet: $("librarySheet"), libraryList: $("libraryList"), libraryClose: $("libraryClose"),
     partsBtn: $("partsBtn"), cuePanel: $("cuePanel"),
     measureNow: $("measureNow"), measureTotal: $("measureTotal"), dynValue: $("dynValue"),
     lyricsText: $("lyricsText"), cueLaunch: $("cueLaunch"), cueNotes: $("cueNotes"),
@@ -112,6 +113,28 @@
       const xml = /\.mxl(\?|$)/i.test(url) ? await readMxl(await response.blob()) : await response.text();
       await loadXml(xml, label);
     } catch (error) { fail(error); }
+  }
+
+  function renderLibrary() {
+    if (!el.libraryList || !Array.isArray(window.READER_LIBRARY)) return;
+    el.libraryList.innerHTML = "";
+    window.READER_LIBRARY.forEach(piece => {
+      const ready = piece.status === "ready" && piece.score;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `library-piece ${ready ? "is-ready" : "is-soon"}`;
+      card.disabled = !ready;
+      card.innerHTML = `
+        <h3>${piece.title}</h3>
+        <p>${piece.subtitle || ""}</p>
+        <div class="library-families">${(piece.audioFamilies || []).slice(0, 5).map(family => `<span class="library-family">${family}</span>`).join("")}</div>
+        <span class="piece-status">${ready ? "Disponible · ouvrir" : "Conducteur à venir"}</span>`;
+      if (ready) card.addEventListener("click", () => {
+        el.librarySheet.hidden = true;
+        loadUrl(piece.score, piece.fileName || `${piece.id}.musicxml`);
+      });
+      el.libraryList.appendChild(card);
+    });
   }
 
   function fail(error) {
@@ -790,6 +813,10 @@
   el.partsClose.addEventListener("click", () => { el.sheet.hidden = true; });
   el.sheet.addEventListener("click", event => { if (event.target === el.sheet) el.sheet.hidden = true; });
   el.partsApply.addEventListener("click", applyVisibility);
+  renderLibrary();
+  el.libraryBtn.addEventListener("click", () => { el.librarySheet.hidden = false; });
+  el.libraryClose.addEventListener("click", () => { el.librarySheet.hidden = true; });
+  el.librarySheet.addEventListener("click", event => { if (event.target === el.librarySheet) el.librarySheet.hidden = true; });
 
   // ---------------------------------------------------------------------------
   // Exports
