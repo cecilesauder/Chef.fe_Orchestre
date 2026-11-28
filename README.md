@@ -12,7 +12,10 @@ Chef.fe_Orchestre/
 ├── lecteur.html              # Lecteur de partition MusicXML + MIDI
 ├── README.md
 ├── scores/
+│   ├── hanging-tree.musicxml # Conducteur complet converti depuis le PDF (62 mesures, 29 pupitres)
+│   ├── hanging-tree.mxl      # Même partition, format compressé
 │   └── demo.musicxml         # Partition de démonstration (16 mesures)
+├── tools/pdf-to-musicxml/    # Scripts de conversion PDF MuseScore -> MusicXML
 ├── css/
 │   ├── 01-variables.css      # Variables CSS (couleurs, espacements), reset, boutons communs
 │   ├── 02-header.css         # Header, barre de transport, pilules de section, curseur de mesure
@@ -36,8 +39,10 @@ Chef.fe_Orchestre/
     ├── exercise.js           # Exercice de battue en temps réel
     ├── main.js               # Initialisation et event listeners
     └── reader/
-        ├── reader.js         # Lecteur : chargement, gravure, lecture, curseur
-        └── midi-export.js    # Génération d'un fichier MIDI standard depuis la partition
+        ├── score-model.js    # Analyse du MusicXML : pupitres, notes sonores, nuances, entrées
+        ├── engine.js         # Moteur audio : sons d'instruments, percussions, planificateur
+        ├── midi-export.js    # Génération d'un fichier MIDI standard depuis la partition
+        └── reader.js         # Interface : conducteur qui défile, mesures, pupitres à lancer
 ├── vendor/                   # Bibliothèques locales (aucun CDN requis à l'exécution)
 │   ├── opensheetmusicdisplay.min.js
 │   ├── osmd-audio-player.min.js
@@ -57,19 +62,26 @@ Ouvrez simplement `index.html` dans un navigateur moderne. Aucun serveur n'est r
 
 ## Fonctionnalités
 
-### Lecteur de partition (`lecteur.html`)
+### Lecteur de conducteur (`lecteur.html`) — tablette en portrait
 
-Le lecteur affiche la **vraie partition**, mesure par mesure, et joue un **MIDI généré directement depuis les notes** du fichier MusicXML.
+Le lecteur ouvre par défaut **le vrai conducteur** (`scores/hanging-tree.musicxml`) et joue **un son généré depuis les notes de la partition** (même contenu que le fichier MIDI qu'on peut télécharger).
 
-1. Dans MuseScore : **Fichier → Exporter → MusicXML** (`.musicxml`, `.mxl` ou `.xml`).
-2. Ouvrir `lecteur.html`, puis **Ouvrir** (ou glisser-déposer le fichier).
-3. Appuyer sur lecture : la partition défile, le curseur suit la musique et la mesure active s'affiche.
+- **Le conducteur défile** : les 29 portées sont gravées sur une seule ligne continue ; les noms de pupitres restent à gauche et la règle des mesures reste en haut pendant le défilement.
+- **Mesure en cours, précédente et suivante** : la mesure jouée est surlignée en jaune, les deux voisines en bleu, le reste est assombri. Une ligne rouge suit la position exacte dans la mesure.
+- **Pupitres à lancer** : le tableau de bord du haut liste les entrées des 8 prochaines mesures (avec le temps de l'entrée) ; les portées concernées sont encadrées sur le conducteur (jaune = maintenant, bleu = mesure suivante).
+- **Indications** : nuance en cours, paroles, fermates, changements de tempo et textes de la partition.
+- **Pupitres** : afficher/masquer des portées (la gravure est refaite), **Muet** et **Solo** par pupitre, préréglages par famille (Bois, Cuivres, Percussions, Guitares & voix, Cordes).
+- **Transport** : lecture/pause, mesure précédente/suivante, retour au début, **boucle** sur la mesure en cours, **tempo** par pas de 5 %, zoom, toucher une mesure (ou la règle) pour s'y rendre.
+- **Exports** : **MIDI ↓** (fichier `.mid`, transpositions et nuances comprises) et **MXL ↓** (MusicXML compressé).
+- **Autres partitions** : bouton **Ouvrir** ou glisser-déposer un `.musicxml` / `.mxl` ; `?demo=1` charge la démonstration, `?score=URL` charge un fichier précis.
 
-Commandes : lecture/pause, arrêt, mesure précédente/suivante, curseur de mesure, boucle sur la mesure active, tempo (de 40 % à 150 %), zoom de lecture et **téléchargement du MIDI généré** (`.mid`).
+Le son vient d'échantillons d'instruments (FluidR3_GM) téléchargés à l'ouverture : **une connexion est nécessaire la première fois**. Les percussions (grosse caisse, caisse claire, cymbale) sont synthétisées. Le fichier chargé reste sur l'appareil.
 
-La gravure est assurée par OpenSheetMusicDisplay ; la lecture utilise un moteur qui construit le MIDI à partir de la partition et le joue avec des échantillons d'instruments. Le fichier chargé reste sur l'appareil : aucun envoi vers un serveur.
+#### D'où vient le conducteur ?
 
-> Le chargement d'un fichier local nécessite un serveur HTTP (GitHub Pages, `python3 -m http.server`, etc.) : ouvrir `lecteur.html` par double-clic ne permet pas de lire le fichier de démonstration.
+Je n'ai que le PDF du conducteur (MuseScore Studio 4.7.6). Il a été converti en MusicXML par lecture directe de sa gravure vectorielle (voir [`tools/pdf-to-musicxml/`](tools/pdf-to-musicxml/README.md)). C'est une **conversion automatique non officielle** : hauteurs, rythmes, nuances, paroles et liaisons ont été vérifiés visuellement sur plusieurs pages, mais une relecture complète reste à faire. Limites connues : trémolos absents, percussions simplifiées. Si vous disposez du fichier MuseScore (`.mscz`) d'origine, exportez-le en MusicXML : il remplacera avantageusement cette conversion.
+
+> Le chargement des partitions nécessite un serveur HTTP (GitHub Pages, `python3 -m http.server`, etc.) : ouvrir `lecteur.html` par double-clic ne permet pas de lire les fichiers.
 
 - **Battue** : animation de direction à 4 temps, levée de préparation, choix du tempo (70 %, 85 % ou 100 %), métronome et boucle de section.
 - **Conducteur tablette** : l’écran principal privilégie une lecture en portrait tablette. La mesure active est agrandie au centre avec la mesure précédente et la suivante, les paroles, la nuance, l’action de direction et les pupitres concernés. Cliquer sur une carte de mesure ou déplacer le curseur pour s’y rendre. Le conducteur PDF réel fourni est disponible dans la section « Ouvrir le conducteur réel ».

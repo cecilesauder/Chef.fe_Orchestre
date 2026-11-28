@@ -4,85 +4,130 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101216" />
-  <title>Lecteur de partition — Studio de direction</title>
+  <title>Lecteur de conducteur — The Hanging Tree (ONM)</title>
   <link rel="stylesheet" href="css/10-reader.css" />
 </head>
 <body class="reader">
 
-  <header class="reader-topbar">
-    <a class="reader-back" href="index.html" title="Retour au studio" aria-label="Retour au studio">←</a>
-    <div class="reader-heading">
-      <h1>Lecteur de partition</h1>
-      <p id="readerMeta">Aucune partition chargée</p>
+  <header class="rd-top">
+    <a class="rd-back" href="index.html" title="Retour au studio" aria-label="Retour au studio">←</a>
+    <div class="rd-heading">
+      <h1 id="readerTitle">Lecteur de conducteur</h1>
+      <p id="readerMeta">Chargement…</p>
     </div>
-    <div class="reader-actions">
-      <button id="demoBtn" class="reader-ghost" type="button">Démo</button>
-      <label class="reader-open" for="scoreFileInput">Ouvrir</label>
+    <div class="rd-actions">
+      <button id="partsBtn" class="rd-btn" type="button" aria-haspopup="dialog">Pupitres</button>
+      <label class="rd-btn rd-btn-ghost" for="scoreFileInput" title="Ouvrir un autre fichier MusicXML">Ouvrir</label>
       <input id="scoreFileInput" type="file" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml" hidden />
     </div>
   </header>
 
-  <main class="reader-main" id="readerMain">
+  <!-- Tableau de bord du chef : mesure, nuance, pupitres à lancer, indications -->
+  <section class="rd-cues" id="cuePanel" aria-live="polite" hidden>
+    <div class="cue-row cue-now">
+      <div class="cue-measure" title="Mesure en cours">
+        <span class="cue-label">Mesure</span>
+        <strong id="measureNow">1</strong>
+        <span class="cue-total">/ <span id="measureTotal">1</span></span>
+      </div>
+      <div class="cue-dyn" id="dynNow" title="Nuance principale"><span class="cue-label">Nuance</span><strong id="dynValue">—</strong></div>
+      <div class="cue-lyrics" id="lyricsNow">
+        <span class="cue-label">Paroles</span>
+        <p id="lyricsText">—</p>
+      </div>
+    </div>
+    <div class="cue-row cue-launch">
+      <div class="cue-title">À lancer</div>
+      <div class="cue-list" id="cueLaunch"></div>
+    </div>
+    <div class="cue-row cue-notes">
+      <div class="cue-title">Indications</div>
+      <div class="cue-list" id="cueNotes"></div>
+    </div>
+  </section>
 
-    <div class="reader-empty" id="readerEmpty">
-      <div class="reader-empty-card">
-        <span class="reader-empty-icon" aria-hidden="true">𝄞</span>
-        <h2>Chargez votre conducteur</h2>
-        <p>
-          Dans MuseScore : <strong>Fichier → Exporter → MusicXML</strong>, puis déposez le fichier ici.
-          La partition est gravée à l’écran et le MIDI est généré directement depuis les notes.
-        </p>
-        <div class="reader-empty-actions">
-          <label class="reader-primary" for="scoreFileInput">Choisir un fichier</label>
-          <button id="demoBtnEmpty" type="button">Essayer avec la démo</button>
+  <main class="rd-stage" id="readerMain">
+    <div class="rd-scroll" id="scoreScroll" hidden>
+      <div class="rd-grid" id="scoreGrid">
+        <div class="rd-corner" id="scoreCorner"></div>
+        <div class="rd-ruler" id="ruler"></div>
+        <div class="rd-gutter" id="gutter"></div>
+        <div class="rd-sizer" id="sizer">
+          <div class="rd-paper" id="paper">
+            <div id="osmdContainer"></div>
+            <div class="rd-overlay" id="overlay">
+              <div class="hl-dim" id="dimLeft"></div>
+              <div class="hl-dim" id="dimRight"></div>
+              <div class="hl-band hl-prev" id="hlPrev"></div>
+              <div class="hl-band hl-cur" id="hlCur"></div>
+              <div class="hl-band hl-next" id="hlNext"></div>
+              <div id="hlRows"></div>
+              <div class="hl-head" id="playhead"></div>
+            </div>
+          </div>
         </div>
-        <p class="reader-hint">Formats : .musicxml, .xml, .mxl — le fichier reste sur votre appareil.</p>
       </div>
     </div>
 
-    <div class="reader-score" id="readerScore" hidden>
-      <div class="reader-paper" id="scorePaper">
-        <div id="osmdContainer"></div>
-      </div>
+    <div class="rd-loading" id="readerStatus">
+      <div class="rd-spinner" aria-hidden="true"></div>
+      <p id="readerStatusText">Chargement du conducteur…</p>
+      <small id="readerStatusSub"></small>
     </div>
-
-    <div class="reader-status" id="readerStatus" hidden></div>
   </main>
 
-  <footer class="reader-transport" id="transport" hidden>
-    <div class="transport-progress">
+  <footer class="rd-transport" id="transport" hidden>
+    <div class="tr-progress">
       <input id="measureRange" type="range" min="1" max="1" value="1" step="1" aria-label="Mesure" />
-      <div class="transport-measure">
-        <strong id="measureNow">1</strong>
-        <span>/ <span id="measureTotal">1</span></span>
-      </div>
     </div>
-    <div class="transport-controls">
-      <button id="prevMeasureBtn" type="button" aria-label="Mesure précédente" title="Mesure précédente">◀◀</button>
-      <button id="playBtn" type="button" aria-label="Lecture" title="Lecture / Pause (espace)">
+    <div class="tr-controls">
+      <button id="prevMeasureBtn" class="tr-btn" type="button" aria-label="Mesure précédente">◀︎</button>
+      <button id="playBtn" class="tr-btn tr-play" type="button" aria-label="Lecture" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
       </button>
-      <button id="stopBtn" type="button" aria-label="Arrêter" title="Arrêter">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
-      </button>
-      <button id="nextMeasureBtn" type="button" aria-label="Mesure suivante" title="Mesure suivante">▶▶</button>
-      <button id="loopBtn" type="button" aria-label="Boucler la mesure" title="Boucler la mesure active">Boucle</button>
-      <button id="zoomOut" type="button" aria-label="Réduire la partition" title="Réduire">−</button>
-      <button id="zoomIn" type="button" aria-label="Agrandir la partition" title="Agrandir">+</button>
-      <div class="tempo">
-        <button id="tempoDown" type="button" aria-label="Ralentir">−</button>
-        <span id="tempoLabel">100</span>
-        <button id="tempoUp" type="button" aria-label="Accélérer">+</button>
+      <button id="nextMeasureBtn" class="tr-btn" type="button" aria-label="Mesure suivante">▶︎</button>
+      <button id="stopBtn" class="tr-btn" type="button" aria-label="Retour au début" title="Retour au début">⏮</button>
+      <button id="loopBtn" class="tr-btn tr-text" type="button" title="Boucler la mesure en cours">Boucle</button>
+      <div class="tr-group" title="Tempo">
+        <button id="tempoDown" class="tr-btn" type="button" aria-label="Ralentir">−</button>
+        <span class="tr-value"><b id="tempoLabel">100</b><small>♩</small></span>
+        <button id="tempoUp" class="tr-btn" type="button" aria-label="Accélérer">+</button>
       </div>
-      <button id="midiBtn" type="button" aria-label="Télécharger le MIDI généré" title="Télécharger le MIDI généré">MIDI ↓</button>
+      <div class="tr-group" title="Taille de la partition">
+        <button id="zoomOut" class="tr-btn" type="button" aria-label="Réduire la partition">A−</button>
+        <button id="zoomIn" class="tr-btn" type="button" aria-label="Agrandir la partition">A+</button>
+      </div>
+      <button id="midiBtn" class="tr-btn tr-text" type="button" title="Télécharger le MIDI généré depuis la partition">MIDI ↓</button>
+      <button id="mxlBtn" class="tr-btn tr-text" type="button" title="Télécharger la partition au format MusicXML compressé">MXL ↓</button>
     </div>
   </footer>
 
-  <div class="reader-toast" id="readerToast" role="status" aria-live="polite"></div>
+  <!-- Panneau des pupitres -->
+  <div class="rd-sheet" id="partsSheet" role="dialog" aria-modal="true" aria-labelledby="partsTitle" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 id="partsTitle">Pupitres</h2>
+        <button id="partsClose" class="rd-btn" type="button">Fermer</button>
+      </div>
+      <p class="sheet-hint">
+        <b>Afficher</b> choisit les portées visibles sur le conducteur (la gravure est refaite en quelques secondes).
+        <b>Muet</b> et <b>Solo</b> agissent immédiatement sur le son.
+      </p>
+      <div class="sheet-presets" id="presetBar"></div>
+      <div class="sheet-list" id="partsList"></div>
+      <div class="sheet-foot">
+        <button id="partsApply" class="rd-btn rd-btn-primary" type="button">Appliquer l’affichage</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rd-toast" id="readerToast" role="status" aria-live="polite"></div>
 
   <script src="vendor/opensheetmusicdisplay.min.js"></script>
   <script src="vendor/osmd-audio-player.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
+  <script src="js/reader/score-model.js"></script>
+  <script src="js/reader/engine.js"></script>
   <script src="js/reader/midi-export.js"></script>
   <script src="js/reader/reader.js"></script>
 </body>
