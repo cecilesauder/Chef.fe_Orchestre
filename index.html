@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Studio de Direction — The Hanging Tree (ONM)</title>
-    <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/09-tablet-conductor.css" />
 </head>
 <body>
 
@@ -249,11 +250,28 @@
       </aside>
       <div class="score-card conductor-card">
         <div class="score-header">
-          <strong>Conducteur annoté — 62 mesures</strong>
+          <strong>Conducteur — vue de travail</strong>
           <span id="audioModeStatus" style="color:#10b981; font-weight:700;">● Clic + synthé de repères</span>
         </div>
-        <p class="conductor-help">Choisissez une mesure pour vous y rendre. Les pupitres à appeler sont repérés sur le plan en regard.</p>
-        <div id="scoreListContainer"></div>
+        <p class="conductor-help">La mesure active reste au centre ; les mesures précédente et suivante restent visibles pour préparer les départs et les transitions.</p>
+        <section class="score-context" aria-label="Mesures autour de la mesure active">
+          <div class="score-context-heading">
+            <span>Partition annotée</span>
+            <span id="scoreContextStatus">Mesure 1 · préparation</span>
+          </div>
+          <div id="scoreContextContainer"></div>
+        </section>
+        <details class="real-score-details">
+          <summary>Ouvrir le conducteur réel — partition PDF de référence</summary>
+          <div class="real-score-note">La fenêtre ci-dessus reste synchronisée avec la lecture. Le PDF ci-dessous permet de vérifier les notes et les portées de la partition fournie.</div>
+          <div class="real-score-frame">
+            <iframe title="Conducteur réel de The Hanging Tree" loading="lazy" src="https://drive.google.com/file/d/1L3KpcF_tF96cqktVMI78gtgKVVE-FxXz/preview" allow="autoplay"></iframe>
+          </div>
+        </details>
+        <details class="full-score-details">
+          <summary>Afficher les 62 mesures du conducteur</summary>
+          <div id="scoreListContainer"></div>
+        </details>
       </div>
     </div>
   </section>

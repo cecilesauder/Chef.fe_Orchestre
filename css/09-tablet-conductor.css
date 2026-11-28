@@ -1,0 +1,306 @@
+/* 09-tablet-conductor.css — vue tablette portrait centrée sur le conducteur */
+
+:root {
+  --tablet-width: 820px;
+  --score-current: #c18a93;
+  --score-current-soft: rgba(193, 138, 147, 0.16);
+  --score-before: #64748b;
+  --score-after: #8aa4b8;
+}
+
+body {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Le conducteur devient la zone principale ; les mains restent visibles mais secondaires. */
+.score-section {
+  order: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 14px 12px;
+}
+
+.hands-stage-wrapper {
+  order: 2;
+  flex: 0 0 auto;
+  padding: 8px 14px 10px;
+}
+
+.hands-stage-grid {
+  max-width: var(--tablet-width);
+  height: 174px;
+  gap: 10px;
+}
+
+.panel-card {
+  padding: 8px;
+}
+
+.canvas-box {
+  min-height: 0;
+}
+
+#conductingCanvas {
+  min-height: 92px;
+}
+
+.right-hand-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rehearsal-grid {
+  width: 100%;
+  max-width: var(--tablet-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.conductor-card {
+  order: 0;
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 12px;
+}
+
+.orchestra-panel {
+  order: 1;
+  flex: 0 0 auto;
+}
+
+.conductor-help {
+  margin: 0 0 10px;
+  max-width: 680px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.score-context {
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px;
+  background: linear-gradient(145deg, rgba(40, 41, 48, 0.98), rgba(23, 24, 29, 0.98));
+}
+
+.score-context-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+#scoreContextStatus {
+  color: var(--score-current);
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#scoreContextContainer {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.35fr) minmax(0, .82fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.context-measure {
+  min-width: 0;
+  min-height: 154px;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .38);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+
+.context-measure:hover {
+  border-color: var(--border-strong);
+  background: rgba(30, 41, 59, .7);
+  transform: translateY(-1px);
+}
+
+.context-measure.is-before,
+.context-measure.is-after {
+  opacity: .82;
+}
+
+.context-measure.is-before .context-kicker,
+.context-measure.is-after .context-kicker {
+  color: var(--score-after);
+}
+
+.context-measure.is-current {
+  border-color: var(--score-current);
+  background: linear-gradient(160deg, var(--score-current-soft), rgba(15, 23, 42, .55));
+  box-shadow: 0 0 0 1px rgba(193, 138, 147, .24), 0 10px 28px rgba(0, 0, 0, .18);
+  color: var(--text-main);
+  transform: translateY(-2px);
+}
+
+.context-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.context-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  margin-bottom: 7px;
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  font: 800 14px ui-monospace, monospace;
+}
+
+.is-current .context-number {
+  background: var(--score-current);
+  color: #171116;
+}
+
+.context-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.context-section,
+.context-dyn {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.context-section { color: var(--score-current); }
+.context-dyn { color: var(--accent-sky); }
+
+.context-lyrics {
+  min-height: 17px;
+  margin-bottom: 7px;
+  color: #dbe4ee;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.context-action {
+  margin-bottom: 7px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.context-instruments {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.context-cue {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(193, 138, 147, .16);
+  color: #e6b6bd;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.full-score-details {
+  margin-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+}
+
+.real-score-details {
+  margin-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+}
+
+.real-score-details summary {
+  color: var(--score-current);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.real-score-note {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.real-score-frame {
+  height: min(62vh, 620px);
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.real-score-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.full-score-details summary {
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.full-score-details[open] #scoreListContainer {
+  max-height: 300px;
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  body { max-width: none; }
+  .score-section { padding-inline: 8px; }
+  .hands-stage-wrapper { padding-inline: 8px; }
+  .hands-stage-grid { height: 165px; gap: 6px; }
+  .score-context { padding: 7px; }
+  #scoreContextContainer { gap: 5px; }
+  .context-measure { min-height: 142px; padding: 7px; }
+  .context-action { font-size: 11px; }
+  .context-instruments { font-size: 9px; }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .score-section { padding-top: 12px; }
+  .conductor-card { padding: 14px; }
+  .context-measure { min-height: 174px; padding: 12px; }
+}

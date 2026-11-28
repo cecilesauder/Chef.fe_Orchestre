@@ -18,7 +18,8 @@ Chef.fe_Orchestre/
 │   ├── 05-modals.css         # Modales de base (backdrop, boîte, guide 4/4)
 │   ├── 06-detail.css         # Modale détail et modale exercice
 │   ├── 07-orchestra.css      # Section orchestre / simulation des pupitres
-│   └── 08-toast.css          # Toast de notification et médias queries finales
+│   ├── 08-toast.css          # Toast de notification et médias queries finales
+│   └── 09-tablet-conductor.css # Vue tablette portrait, fenêtre de conducteur et PDF réel
 └── js/
     ├── state.js              # État global (state, exercise, simulation)
     ├── refs.js               # Références DOM, initDOMRefs(), showToast()
@@ -46,7 +47,7 @@ Ouvrez simplement `index.html` dans un navigateur moderne. Aucun serveur n'est r
 ## Fonctionnalités
 
 - **Battue** : animation de direction à 4 temps, levée de préparation, choix du tempo (70 %, 85 % ou 100 %), métronome et boucle de section.
-- **Conducteur** : 62 mesures annotées. Cliquer sur une mesure du conducteur ou déplacer le curseur pour s’y rendre.
+- **Conducteur tablette** : l’écran principal privilégie une lecture en portrait tablette. La mesure active est agrandie au centre avec la mesure précédente et la suivante, les paroles, la nuance, l’action de direction et les pupitres concernés. Cliquer sur une carte de mesure ou déplacer le curseur pour s’y rendre. Le conducteur PDF réel fourni est disponible dans la section « Ouvrir le conducteur réel ».
 - **Orchestre et répétition** : plan de scène affiché à côté du conducteur, avec les 29 pupitres de la partition. La carte distingue les pupitres qui jouent dans la mesure, ceux silencieux sur toute la mesure et ceux à appeler. Faites glisser un pupitre vers la poubelle (ou sélectionnez-le puis appuyez sur Suppr) pour le retirer de l’effectif ; le bouton voisin rétablit tous les pupitres. Les entrées sont annoncées jusqu’à une mesure à l’avance ; touchez ou cliquez les pupitres dorés avant leur départ. Les pupitres retirés sont exclus des objectifs et du score.
 - **États des pupitres** : calculés mesure par mesure à partir des notes et silences de la partition ; « joue » signifie qu’il y a des notes dans la mesure, même si elle contient aussi de courts silences. Les appels combinent les entrées après une mesure entière de silence et les repères pédagogiques du conducteur ; ils ne décrivent pas chaque attaque ou nuance de chaque partie.
 - **Audio** : clic de métronome et accompagnement synthétisé intégrés. Le bouton **Tester le son** joue un bref signal de vérification. Pour travailler avec l’enregistrement, télécharger le [MP3 de l’ONM](https://drive.google.com/uc?export=download&id=11zXnqzXyFb5kRrhbbxSbqv2-OLB6wqT0), puis le charger avec **MP3/WAV** dans l’application. La [partition PDF](https://drive.google.com/file/d/1L3KpcF_tF96cqktVMI78gtgKVVE-FxXz/view?usp=sharing) est également disponible dans Google Drive.

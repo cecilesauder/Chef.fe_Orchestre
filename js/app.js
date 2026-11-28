@@ -594,6 +594,8 @@
     const scrubberLabel = document.getElementById("scrubberLabel");
     const bpmLabel = document.getElementById("bpmLabel");
     const sectionPillsRow = document.getElementById("sectionPillsRow");
+    const scoreContextContainer = document.getElementById("scoreContextContainer");
+    const scoreContextStatus = document.getElementById("scoreContextStatus");
     const scoreListContainer = document.getElementById("scoreListContainer");
 
     // Panneau des deux mains & prompteur
@@ -1085,6 +1087,45 @@
       });
     }
 
+    function renderScoreContext() {
+      if (!scoreContextContainer) return;
+      const current = state.currentMeasure;
+      const items = [current - 1, current, current + 1]
+        .map(measure => SCORE_DATA[measure - 1])
+        .filter(Boolean);
+
+      scoreContextContainer.innerHTML = items.map(item => {
+        const isCurrent = item.measure === current;
+        const position = isCurrent ? "is-current" : (item.measure < current ? "is-before" : "is-after");
+        const label = isCurrent ? "Mesure en cours" : (item.measure < current ? "Avant" : "À préparer");
+        const cue = MAJOR_CUES.find(candidate => candidate.measure === item.measure);
+        return `
+          <button class="context-measure ${position}" type="button" data-context-measure="${item.measure}" aria-label="${label}, mesure ${item.measure}">
+            <span class="context-kicker">${label}</span>
+            <span class="context-number">${item.measure}</span>
+            <span class="context-tags">
+              <span class="context-section">${item.section}</span>
+              <span class="context-dyn">${item.dyn}</span>
+            </span>
+            <span class="context-lyrics">${item.lyrics || ""}</span>
+            <span class="context-action">${item.action}</span>
+            <span class="context-instruments">${item.instruments}</span>
+            ${cue ? `<span class="context-cue">Départ à préparer</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      scoreContextContainer.querySelectorAll("[data-context-measure]").forEach(button => {
+        button.addEventListener("click", () => {
+          jumpToMeasure(Number(button.dataset.contextMeasure), true);
+        });
+      });
+      if (scoreContextStatus) {
+        const active = SCORE_DATA[current - 1];
+        scoreContextStatus.textContent = `Mesure ${current} · ${active ? active.section : ""} · temps ${state.currentBeat + 1}/4`;
+      }
+    }
+
     // =========================================================================
     // 5. MISE À JOUR DE L'INTERFACE SYNCHRONISÉE
     // =========================================================================
@@ -1288,6 +1329,7 @@
       const m = state.currentMeasure;
       const mInfo = SCORE_DATA[m - 1];
       updateSimulationPosition();
+      renderScoreContext();
 
       // Scrubber & BPM
       measureSlider.value = m;
