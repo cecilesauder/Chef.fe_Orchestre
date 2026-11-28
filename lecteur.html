@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101216" />
+  <title>Lecteur de partition — Studio de direction</title>
+  <link rel="stylesheet" href="css/10-reader.css" />
+</head>
+<body class="reader">
+
+  <header class="reader-topbar">
+    <a class="reader-back" href="index.html" title="Retour au studio" aria-label="Retour au studio">←</a>
+    <div class="reader-heading">
+      <h1>Lecteur de partition</h1>
+      <p id="readerMeta">Aucune partition chargée</p>
+    </div>
+    <div class="reader-actions">
+      <button id="demoBtn" class="reader-ghost" type="button">Démo</button>
+      <label class="reader-open" for="scoreFileInput">Ouvrir</label>
+      <input id="scoreFileInput" type="file" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml" hidden />
+    </div>
+  </header>
+
+  <main class="reader-main" id="readerMain">
+
+    <div class="reader-empty" id="readerEmpty">
+      <div class="reader-empty-card">
+        <span class="reader-empty-icon" aria-hidden="true">𝄞</span>
+        <h2>Chargez votre conducteur</h2>
+        <p>
+          Dans MuseScore : <strong>Fichier → Exporter → MusicXML</strong>, puis déposez le fichier ici.
+          La partition est gravée à l’écran et le MIDI est généré directement depuis les notes.
+        </p>
+        <div class="reader-empty-actions">
+          <label class="reader-primary" for="scoreFileInput">Choisir un fichier</label>
+          <button id="demoBtnEmpty" type="button">Essayer avec la démo</button>
+        </div>
+        <p class="reader-hint">Formats : .musicxml, .xml, .mxl — le fichier reste sur votre appareil.</p>
+      </div>
+    </div>
+
+    <div class="reader-score" id="readerScore" hidden>
+      <div class="reader-paper" id="scorePaper">
+        <div id="osmdContainer"></div>
+      </div>
+    </div>
+
+    <div class="reader-status" id="readerStatus" hidden></div>
+  </main>
+
+  <footer class="reader-transport" id="transport" hidden>
+    <div class="transport-progress">
+      <input id="measureRange" type="range" min="1" max="1" value="1" step="1" aria-label="Mesure" />
+      <div class="transport-measure">
+        <strong id="measureNow">1</strong>
+        <span>/ <span id="measureTotal">1</span></span>
+      </div>
+    </div>
+    <div class="transport-controls">
+      <button id="prevMeasureBtn" type="button" aria-label="Mesure précédente" title="Mesure précédente">◀◀</button>
+      <button id="playBtn" type="button" aria-label="Lecture" title="Lecture / Pause (espace)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="stopBtn" type="button" aria-label="Arrêter" title="Arrêter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+      </button>
+      <button id="nextMeasureBtn" type="button" aria-label="Mesure suivante" title="Mesure suivante">▶▶</button>
+      <button id="loopBtn" type="button" aria-label="Boucler la mesure" title="Boucler la mesure active">Boucle</button>
+      <button id="zoomOut" type="button" aria-label="Réduire la partition" title="Réduire">−</button>
+      <button id="zoomIn" type="button" aria-label="Agrandir la partition" title="Agrandir">+</button>
+      <div class="tempo">
+        <button id="tempoDown" type="button" aria-label="Ralentir">−</button>
+        <span id="tempoLabel">100</span>
+        <button id="tempoUp" type="button" aria-label="Accélérer">+</button>
+      </div>
+      <button id="midiBtn" type="button" aria-label="Télécharger le MIDI généré" title="Télécharger le MIDI généré">MIDI ↓</button>
+    </div>
+  </footer>
+
+  <div class="reader-toast" id="readerToast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/opensheetmusicdisplay.min.js"></script>
+  <script src="vendor/osmd-audio-player.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/reader/midi-export.js"></script>
+  <script src="js/reader/reader.js"></script>
+</body>
+</html>

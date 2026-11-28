@@ -8,8 +8,11 @@ Le projet a été réorganisé en plusieurs fichiers pour améliorer la lisibili
 
 ```
 Chef.fe_Orchestre/
-├── index.html                # HTML uniquement (structure, pas de CSS ni de JS inline)
+├── index.html                # Studio de direction (battue, orchestre, exercices)
+├── lecteur.html              # Lecteur de partition MusicXML + MIDI
 ├── README.md
+├── scores/
+│   └── demo.musicxml         # Partition de démonstration (16 mesures)
 ├── css/
 │   ├── 01-variables.css      # Variables CSS (couleurs, espacements), reset, boutons communs
 │   ├── 02-header.css         # Header, barre de transport, pilules de section, curseur de mesure
@@ -19,7 +22,8 @@ Chef.fe_Orchestre/
 │   ├── 06-detail.css         # Modale détail et modale exercice
 │   ├── 07-orchestra.css      # Section orchestre / simulation des pupitres
 │   ├── 08-toast.css          # Toast de notification et médias queries finales
-│   └── 09-tablet-conductor.css # Vue tablette portrait, fenêtre de conducteur et PDF réel
+│   ├── 09-tablet-conductor.css # Vue tablette portrait, fenêtre de conducteur et PDF réel
+│   └── 10-reader.css         # Lecteur de partition (tablette portrait)
 └── js/
     ├── state.js              # État global (state, exercise, simulation)
     ├── refs.js               # Références DOM, initDOMRefs(), showToast()
@@ -30,7 +34,14 @@ Chef.fe_Orchestre/
     ├── canvas.js             # Dessin animé de la battue à 4 temps (main droite)
     ├── simulation.js         # Simulation des pupitres d'orchestre (répétition)
     ├── exercise.js           # Exercice de battue en temps réel
-    └── main.js               # Initialisation et event listeners
+    ├── main.js               # Initialisation et event listeners
+    └── reader/
+        ├── reader.js         # Lecteur : chargement, gravure, lecture, curseur
+        └── midi-export.js    # Génération d'un fichier MIDI standard depuis la partition
+├── vendor/                   # Bibliothèques locales (aucun CDN requis à l'exécution)
+│   ├── opensheetmusicdisplay.min.js
+│   ├── osmd-audio-player.min.js
+│   └── jszip.min.js
 ```
 
 ### Rôle de chaque dossier
@@ -45,6 +56,20 @@ Chef.fe_Orchestre/
 Ouvrez simplement `index.html` dans un navigateur moderne. Aucun serveur n'est requis.
 
 ## Fonctionnalités
+
+### Lecteur de partition (`lecteur.html`)
+
+Le lecteur affiche la **vraie partition**, mesure par mesure, et joue un **MIDI généré directement depuis les notes** du fichier MusicXML.
+
+1. Dans MuseScore : **Fichier → Exporter → MusicXML** (`.musicxml`, `.mxl` ou `.xml`).
+2. Ouvrir `lecteur.html`, puis **Ouvrir** (ou glisser-déposer le fichier).
+3. Appuyer sur lecture : la partition défile, le curseur suit la musique et la mesure active s'affiche.
+
+Commandes : lecture/pause, arrêt, mesure précédente/suivante, curseur de mesure, boucle sur la mesure active, tempo (de 40 % à 150 %), zoom de lecture et **téléchargement du MIDI généré** (`.mid`).
+
+La gravure est assurée par OpenSheetMusicDisplay ; la lecture utilise un moteur qui construit le MIDI à partir de la partition et le joue avec des échantillons d'instruments. Le fichier chargé reste sur l'appareil : aucun envoi vers un serveur.
+
+> Le chargement d'un fichier local nécessite un serveur HTTP (GitHub Pages, `python3 -m http.server`, etc.) : ouvrir `lecteur.html` par double-clic ne permet pas de lire le fichier de démonstration.
 
 - **Battue** : animation de direction à 4 temps, levée de préparation, choix du tempo (70 %, 85 % ou 100 %), métronome et boucle de section.
 - **Conducteur tablette** : l’écran principal privilégie une lecture en portrait tablette. La mesure active est agrandie au centre avec la mesure précédente et la suivante, les paroles, la nuance, l’action de direction et les pupitres concernés. Cliquer sur une carte de mesure ou déplacer le curseur pour s’y rendre. Le conducteur PDF réel fourni est disponible dans la section « Ouvrir le conducteur réel ».

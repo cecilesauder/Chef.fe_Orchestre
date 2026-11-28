@@ -1,0 +1,461 @@
+/* ============================================================================
+   10-reader.css — Lecteur de partition (tablette portrait)
+   ============================================================================ */
+
+:root {
+  --reader-bg: #101216;
+  --reader-surface: #191b21;
+  --reader-surface-2: #23262e;
+  --reader-border: #33363f;
+  --reader-text: #f4f6f9;
+  --reader-muted: #9aa3b2;
+  --reader-accent: #c18a93;
+  --reader-accent-soft: rgba(193, 138, 147, 0.16);
+  --reader-green: #4ade80;
+  --reader-red: #f87171;
+  --reader-radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.reader {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--reader-bg);
+  color: var(--reader-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Barre supérieure
+   --------------------------------------------------------------------------- */
+.reader-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--reader-surface);
+  border-bottom: 1px solid var(--reader-border);
+}
+
+.reader-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--reader-surface-2);
+  color: var(--reader-muted);
+  text-decoration: none;
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.reader-back:hover { color: var(--reader-text); }
+
+.reader-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.reader-heading h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-heading p {
+  margin: 2px 0 0;
+  color: var(--reader-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.reader-open,
+.reader-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--reader-accent);
+  color: #1a1114;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reader-ghost {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--reader-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reader-ghost:hover { color: var(--reader-text); border-color: var(--reader-accent); }
+
+/* ---------------------------------------------------------------------------
+   Zone de partition
+   --------------------------------------------------------------------------- */
+.reader-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 128px;
+  scroll-behavior: smooth;
+}
+
+.reader-main.is-dragover {
+  outline: 2px dashed var(--reader-accent);
+  outline-offset: -10px;
+  background: rgba(193, 138, 147, 0.05);
+}
+
+.reader-paper {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  overflow-x: auto;
+}
+
+#osmdContainer { width: 100%; }
+
+#osmdContainer svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Curseur de lecture OSMD */
+#osmdContainer .cursorImg,
+#osmdContainer img[id^="cursorImg"] {
+  filter: drop-shadow(0 0 3px rgba(193, 138, 147, 0.9));
+}
+
+/* ---------------------------------------------------------------------------
+   État vide
+   --------------------------------------------------------------------------- */
+.reader-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 20px 4px 60px;
+}
+
+.reader-empty-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px 24px;
+  border: 1px solid var(--reader-border);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1b1e25, #15171c);
+  text-align: center;
+}
+
+.reader-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: var(--reader-accent-soft);
+  color: var(--reader-accent);
+  font-size: 30px;
+}
+
+.reader-empty-card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.reader-empty-card p {
+  margin: 0 auto 16px;
+  max-width: 430px;
+  color: var(--reader-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.reader-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.reader-empty-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  background: var(--reader-surface-2);
+  color: var(--reader-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reader-hint {
+  margin: 0 !important;
+  color: #6f7887 !important;
+  font-size: 11px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Statut
+   --------------------------------------------------------------------------- */
+.reader-status {
+  max-width: 820px;
+  margin: 10px auto 0;
+  padding: 10px 12px;
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  background: var(--reader-surface);
+  color: var(--reader-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.reader-status.is-error {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+/* ---------------------------------------------------------------------------
+   Barre de transport
+   --------------------------------------------------------------------------- */
+.reader-transport {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 10px 14px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: rgba(22, 24, 29, 0.96);
+  border-top: 1px solid var(--reader-border);
+  backdrop-filter: blur(12px);
+}
+
+.transport-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 820px;
+  margin: 0 auto 8px;
+}
+
+#measureRange {
+  flex: 1 1 auto;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--reader-accent);
+  background: transparent;
+}
+
+.transport-measure {
+  flex: 0 0 auto;
+  min-width: 62px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--reader-muted);
+  font-size: 12px;
+}
+
+.transport-measure strong {
+  color: var(--reader-text);
+  font-size: 16px;
+}
+
+.transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.transport-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--reader-border);
+  border-radius: 11px;
+  background: var(--reader-surface-2);
+  color: var(--reader-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.transport-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.transport-controls button svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#playBtn {
+  min-width: 58px;
+  background: var(--reader-accent);
+  border-color: var(--reader-accent);
+  color: #1a1114;
+}
+
+#playBtn.is-playing {
+  background: #f3d3d8;
+}
+
+#loopBtn.is-on {
+  border-color: var(--reader-accent);
+  background: var(--reader-accent-soft);
+  color: var(--reader-accent);
+}
+
+.tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--reader-border);
+  border-radius: 11px;
+  background: var(--reader-surface-2);
+}
+
+.tempo button {
+  min-width: 34px;
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+}
+
+.tempo span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#midiBtn {
+  background: transparent;
+  color: var(--reader-muted);
+}
+
+#midiBtn:hover { color: var(--reader-text); border-color: var(--reader-accent); }
+
+/* ---------------------------------------------------------------------------
+   Toast
+   --------------------------------------------------------------------------- */
+.reader-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  z-index: 30;
+  max-width: min(92vw, 420px);
+  padding: 11px 16px;
+  border: 1px solid var(--reader-border);
+  border-radius: 999px;
+  background: rgba(35, 38, 46, 0.98);
+  color: var(--reader-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.reader-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.reader-toast.is-success { border-color: rgba(74, 222, 128, 0.5); }
+.reader-toast.is-error { border-color: rgba(248, 113, 113, 0.6); color: #fca5a5; }
+
+/* ---------------------------------------------------------------------------
+   Chargement
+   --------------------------------------------------------------------------- */
+body.is-loading-score .reader-paper { opacity: 0.45; }
+body.is-loading-score .reader-status { color: var(--reader-accent); }
+
+/* ---------------------------------------------------------------------------
+   Tablette portrait
+   --------------------------------------------------------------------------- */
+@media (min-width: 700px) {
+  .reader-main { padding: 18px 22px 132px; }
+  .reader-paper { padding: 20px; }
+  .reader-heading h1 { font-size: 17px; }
+  .transport-controls { gap: 10px; }
+  .transport-controls button { min-height: 48px; min-width: 48px; }
+}
+
+@media (max-width: 520px) {
+  .reader-actions .reader-ghost { display: none; }
+  .reader-paper { padding: 8px; border-radius: 6px; }
+  .reader-main { padding: 8px 8px 124px; }
+  .transport-controls { gap: 6px; }
+  .transport-controls button { min-width: 40px; padding: 0 8px; }
+  #midiBtn { display: none; }
+  #zoomIn, #zoomOut { display: none; }
+}
+
+/* Impression */
+@media print {
+  .reader-topbar, .reader-transport, .reader-toast { display: none; }
+  .reader-main { overflow: visible; padding: 0; }
+  .reader-paper { box-shadow: none; max-width: none; }
+}
